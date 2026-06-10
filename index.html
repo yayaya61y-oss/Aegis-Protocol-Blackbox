@@ -270,13 +270,14 @@
     .mode-card span { color: var(--muted); font-size: 12px; line-height: 1.5; }
 
     .game {
-      height: 100vh;
-      min-height: 660px;
+      min-height: 100vh;
+      min-height: 100dvh;
       display: grid;
-      grid-template-columns: minmax(250px, 320px) minmax(540px, 1fr) minmax(270px, 340px);
+      grid-template-columns: minmax(230px, 300px) minmax(0, 1fr) minmax(250px, 320px);
       gap: 12px;
       padding: 12px;
-      overflow: hidden;
+      overflow-x: clip;
+      overflow-y: auto;
     }
     .game-main {
       display: grid;
@@ -284,6 +285,8 @@
       gap: 12px;
       min-width: 0;
       min-height: 0;
+      position: relative;
+      z-index: 2;
     }
     .game-left,
     .game-side {
@@ -293,7 +296,11 @@
       min-width: 0;
       min-height: 0;
       grid-template-rows: auto minmax(0, 1fr) auto;
-      height: calc(100vh - 24px);
+      max-height: calc(100vh - 24px);
+      max-height: calc(100dvh - 24px);
+      overflow: auto;
+      position: relative;
+      z-index: 1;
     }
     .game-left .panel,
     .game-side .panel,
@@ -353,7 +360,8 @@
     .bomb-wrap {
       position: relative;
       min-height: 0;
-      height: calc(100vh - 92px);
+      height: min(760px, calc(100vh - 92px));
+      height: min(760px, calc(100dvh - 92px));
       border-radius: 8px;
       border: 1px solid rgba(255,255,255,.13);
       background:
@@ -362,15 +370,19 @@
         repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 18px),
         linear-gradient(180deg, rgba(38,42,46,.9), rgba(8,9,11,.96));
       box-shadow: 0 24px 80px rgba(0,0,0,.48), inset 0 0 60px rgba(0,0,0,.52);
-      overflow: hidden;
+      overflow: visible;
       display: grid;
       place-items: center;
       padding: 12px;
+      isolation: isolate;
     }
     .bomb {
       position: relative;
-      width: min(980px, 100%);
-      min-height: min(560px, calc(100vh - 128px));
+      width: min(980px, calc(100% - 20px));
+      min-width: 0;
+      min-height: clamp(430px, calc(100vh - 140px), 560px);
+      min-height: clamp(430px, calc(100dvh - 140px), 560px);
+      max-width: 100%;
       aspect-ratio: 1.7 / 1;
       filter: drop-shadow(0 26px 42px rgba(0,0,0,.48));
     }
@@ -1464,7 +1476,7 @@
     }
     @keyframes spark { to { transform: translate(var(--dx), var(--dy)) scale(.15); opacity: 0; } }
 
-    @media (max-width: 1120px) {
+    @media (max-width: 1360px), (max-height: 740px) {
       .home { grid-template-columns: 1fr; }
       .hero-bomb { min-height: 360px; }
       .mission-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1480,11 +1492,13 @@
       .game-left, .game-side {
         grid-template-columns: 1fr 1fr;
         grid-template-rows: auto;
+        max-height: none;
         height: auto;
+        overflow: visible;
       }
       .manual-panel { grid-column: 1 / -1; }
       .quick-panel { grid-column: 1 / -1; }
-      .bomb-wrap { height: auto; min-height: 620px; }
+      .bomb-wrap { height: auto; min-height: clamp(560px, 72vh, 680px); min-height: clamp(560px, 72dvh, 680px); }
       .ai-log { height: 230px; }
     }
     @media (max-width: 720px) {
@@ -1495,8 +1509,8 @@
       .hud-left, .hud-right { justify-content: space-between; }
       .ai-actions { grid-template-columns: 1fr; }
       .game { padding: 8px; gap: 8px; }
-      .bomb-wrap { min-height: 510px; padding: 9px; }
-      .bomb { min-height: 480px; aspect-ratio: auto; }
+      .bomb-wrap { min-height: clamp(500px, 80vh, 640px); min-height: clamp(500px, 80dvh, 640px); padding: 9px; overflow: visible; }
+      .bomb { width: 100%; min-height: clamp(470px, 76vh, 610px); min-height: clamp(470px, 76dvh, 610px); aspect-ratio: auto; }
       .bomb-body { left: 0; right: 0; top: 5%; height: 90%; border-radius: 24px; }
       .bomb-cap, .strap, .case-edge, .case-latch, .case-foot, .case-serial { display: none; }
       .case-handle { left: 28%; right: 28%; top: 0; height: 9%; border-width: 7px; }
@@ -1794,16 +1808,16 @@
     ];
 
     const missions = [
-      { id: 'silent', name: '静音训练弹', tag: '训练 01', desc: '正面基础模块，学习翻看上面的电池和序列号。', time: 210, strikes: 4, modules: ['wires', 'glyphs', 'frequency'], serial: 'MICA-17', battery: 2, ports: ['DATA', 'AUX'], seed: 11 },
-      { id: 'rain', name: '雨夜中继站', tag: '任务 02', desc: '正面序列与频率，需要翻到上面核对电池和端口线索。', time: 240, strikes: 4, modules: ['wires', 'glyphs', 'sequence', 'frequency'], serial: 'R7-29B', battery: 3, ports: ['SERIAL', 'AUX', 'SYNC'], seed: 21 },
-      { id: 'metro', name: '地铁回声', tag: '任务 03', desc: '记忆与颜色模块集中在正面，侧面提供辅助信息。', time: 270, strikes: 3, modules: ['wires', 'memory', 'glyphs', 'sequence'], serial: 'VX-04Q', battery: 1, ports: ['DATA', 'SYNC'], seed: 33 },
-      { id: 'reactor', name: '反应堆外壳', tag: '任务 04', desc: '第一次加入右面端口锁，必须翻面操作实体端口。', time: 300, strikes: 3, modules: ['ports', 'wires', 'frequency', 'memory', 'sequence'], serial: 'K9-88Z', battery: 4, ports: ['SERIAL', 'DATA', 'AUX', 'SYNC'], seed: 44 },
-      { id: 'omega', name: '终局核心', tag: '任务 05', desc: '正面与右面混合，端口会影响频率和序列推理。', time: 330, strikes: 2, modules: ['ports', 'wires', 'glyphs', 'frequency', 'memory', 'sequence'], serial: 'OMEGA-6', battery: 5, ports: ['SERIAL', 'DATA', 'AUX', 'SYNC', 'LOOP'], seed: 55 },
-      { id: 'cipher', name: '密码中庭', tag: '任务 06', desc: '底面校验码加入，需要翻上面查序列、翻底面输入。', time: 350, strikes: 3, modules: ['checksum', 'wires', 'glyphs', 'sequence', 'frequency'], serial: 'C3-71A', battery: 2, ports: ['DATA', 'LOOP'], seed: 66 },
-      { id: 'polarity', name: '极性风暴', tag: '任务 07', desc: '左面极性总线与右面端口联动，需要跨面判断。', time: 360, strikes: 3, modules: ['polarity', 'ports', 'wires', 'memory', 'frequency'], serial: 'P8-40N', battery: 4, ports: ['SERIAL', 'SYNC'], seed: 77 },
-      { id: 'maze', name: '导流迷宫', tag: '任务 08', desc: '导流迷宫在正面，右面端口决定路径变化。', time: 390, strikes: 3, modules: ['maze', 'sequence', 'glyphs', 'frequency', 'ports'], serial: 'M2-06E', battery: 3, ports: ['DATA', 'AUX', 'SYNC'], seed: 88 },
-      { id: 'pressure', name: '深海压力阀', tag: '任务 09', desc: '底面压力阀和校验码组合，左面极性参与风险判断。', time: 410, strikes: 2, modules: ['pressure', 'checksum', 'polarity', 'memory', 'wires', 'glyphs'], serial: 'D9-51V', battery: 5, ports: ['SERIAL', 'DATA', 'LOOP'], seed: 99 },
-      { id: 'apex', name: '天穹黑箱', tag: '最终 10', desc: '四面都有机关，必须记住每个面的位置并跨面推理。', time: 450, strikes: 2, modules: ['maze', 'pressure', 'checksum', 'polarity', 'ports', 'sequence'], serial: 'APEX-10', battery: 6, ports: ['SERIAL', 'DATA', 'AUX', 'SYNC', 'LOOP'], seed: 110 }
+      { id: 'silent', name: '黑箱入门', tag: '训练 01', desc: '第一关就要翻上面和右面取资料，练习把规则套进现场信息。', time: 260, strikes: 4, modules: ['wires', 'glyphs', 'frequency', 'sequence'], serial: 'MICA-17', battery: 2, ports: ['DATA', 'AUX'], seed: 11 },
+      { id: 'rain', name: '雨夜中继站', tag: '任务 02', desc: '右面端口开始参与正面模块，先收集信息再下手。', time: 300, strikes: 4, modules: ['ports', 'wires', 'sequence', 'frequency'], serial: 'R7-29B', battery: 3, ports: ['DATA', 'SERIAL', 'AUX', 'SYNC'], seed: 21 },
+      { id: 'metro', name: '地铁回声', tag: '任务 03', desc: '加入底面校验码，序列、端口和黑箱种子会交叉影响。', time: 340, strikes: 3, modules: ['checksum', 'memory', 'glyphs', 'wires', 'sequence'], serial: 'VX-04Q', battery: 1, ports: ['DATA', 'SYNC'], seed: 33 },
+      { id: 'reactor', name: '反应堆外壳', tag: '任务 04', desc: '右面端口锁、左面极性和正面线索同时出现。', time: 380, strikes: 3, modules: ['ports', 'polarity', 'wires', 'frequency', 'memory', 'sequence'], serial: 'K9-88Z', battery: 4, ports: ['SERIAL', 'DATA', 'AUX', 'SYNC'], seed: 44 },
+      { id: 'omega', name: '终局核心', tag: '任务 05', desc: '端口、迷宫和频率互相牵连，错误猜测会迅速扣时间。', time: 420, strikes: 3, modules: ['maze', 'ports', 'glyphs', 'sequence', 'frequency', 'wires'], serial: 'OMEGA-6', battery: 5, ports: ['SERIAL', 'DATA', 'AUX', 'SYNC', 'LOOP'], seed: 55 },
+      { id: 'cipher', name: '密码中庭', tag: '任务 06', desc: '底面维护舱成为核心，校验码和压力阀都要跨面推理。', time: 450, strikes: 3, modules: ['checksum', 'pressure', 'wires', 'glyphs', 'sequence', 'frequency'], serial: 'C3-71A', battery: 2, ports: ['DATA', 'LOOP'], seed: 66 },
+      { id: 'polarity', name: '极性风暴', tag: '任务 07', desc: '左面极性总线与右面端口联动，顺序判断比点击更重要。', time: 480, strikes: 3, modules: ['polarity', 'ports', 'pressure', 'wires', 'memory', 'frequency'], serial: 'P8-40N', battery: 4, ports: ['DATA', 'SERIAL', 'SYNC'], seed: 77 },
+      { id: 'maze', name: '导流迷宫', tag: '任务 08', desc: '迷宫路径、端口锁和校验码混合，需要记住每一面的信息。', time: 510, strikes: 2, modules: ['maze', 'ports', 'checksum', 'sequence', 'glyphs', 'polarity'], serial: 'M2-06E', battery: 3, ports: ['DATA', 'AUX', 'SYNC'], seed: 88 },
+      { id: 'pressure', name: '深海压力阀', tag: '任务 09', desc: '底面压力、左面极性、正面记忆和线缆同时压迫时间。', time: 540, strikes: 2, modules: ['pressure', 'checksum', 'polarity', 'memory', 'wires', 'glyphs', 'frequency'], serial: 'D9-51V', battery: 5, ports: ['SERIAL', 'DATA', 'LOOP'], seed: 99 },
+      { id: 'apex', name: '天穹黑箱', tag: '最终 10', desc: '四面全部参与，任何模块都可能引用另一面的实体信息。', time: 600, strikes: 2, modules: ['maze', 'pressure', 'checksum', 'polarity', 'ports', 'sequence', 'frequency'], serial: 'APEX-10', battery: 6, ports: ['SERIAL', 'DATA', 'AUX', 'SYNC', 'LOOP'], seed: 110 }
     ];
 
     const glyphColumns = [
@@ -1877,13 +1891,19 @@
     function showScreen(name) {
       state.route = name;
       Object.entries(el.screens).forEach(([key, screen]) => screen.classList.toggle('active', key === name));
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
       if (name === 'select') {
         state.running = false;
         stopTensionBed(.45);
         renderSelect();
       }
       if (name === 'home') stopTensionBed(.45);
-      if (name === 'game') renderAll();
+      if (name === 'game') {
+        renderAll();
+        requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: 'auto' }));
+      }
     }
 
     function renderSelect() {
@@ -1945,8 +1965,8 @@
           return { ...base, shown, pressed: [], target: col.filter(g => shown.includes(g)), column: col };
         }
         if (type === 'frequency') {
-          const target = mission.battery >= 4 ? 82 : mission.ports.includes('SYNC') ? 64 : 47;
-          return { ...base, target, value: Math.round(rand(18, 92)), tolerance: mission.id === 'omega' || state.modeIndex === 1 ? 3 : 5 };
+          const band = frequencyBand(mission);
+          return { ...base, target: band.target, value: Math.round(rand(18, 92)), tolerance: mission.modules.length >= 6 || state.modeIndex === 1 ? 3 : 5 };
         }
         if (type === 'sequence') {
           const order = sequenceColors.slice().sort(() => rng() - .5).slice(0, 4);
@@ -1954,37 +1974,35 @@
         }
         if (type === 'memory') {
           const values = [1, 2, 3, 4].sort(() => rng() - .5);
-          const flash = values.slice(0, mission.id === 'omega' ? 4 : 3);
+          const flash = values.slice(0, mission.modules.length >= 6 || state.modeIndex === 1 ? 4 : 3);
           return { ...base, values, flash, pressed: [], target: flash.slice().reverse() };
         }
         if (type === 'ports') {
-          const active = mission.ports.includes('SERIAL') && mission.battery >= 3 ? ['SERIAL', 'SYNC'] : ['DATA'];
+          const active = portTarget(mission);
           return { ...base, options: ['SERIAL', 'DATA', 'AUX', 'SYNC', 'LOOP'], active: [], target: active.filter(p => mission.ports.includes(p)) };
         }
         if (type === 'checksum') {
           const digits = (mission.serial.match(/\d/g) || ['0']).map(Number);
+          const lastDigit = digits[digits.length - 1] || 0;
           const target = [
             (digits.reduce((a, b) => a + b, 0) + mission.battery) % 10,
             mission.ports.length % 10,
-            (mission.seed + mission.battery + digits[0]) % 10
+            (mission.seed + mission.battery + digits[0]) % 10,
+            (lastDigit + mission.ports.length + (mission.ports.includes('LOOP') ? 5 : 0)) % 10
           ];
           return { ...base, input: [], target };
         }
         if (type === 'polarity') {
-          const target = mission.battery >= 4
-            ? ['+', '-', '+', '-']
-            : mission.ports.includes('LOOP')
-              ? ['-', '-', '+', '+']
-              : ['+', '+', '-', '-'];
+          const target = polarityTarget(mission);
           return { ...base, values: ['?', '?', '?', '?'], target };
         }
         if (type === 'maze') {
           const dirs = ['up', 'right', 'down', 'left'];
-          const target = mission.ports.includes('SYNC') ? ['right', 'down', 'right', 'up'] : ['down', 'right', 'up', 'right'];
+          const target = mazeTarget(mission);
           return { ...base, dirs, cells: target.map(() => dirs[Math.floor(rng() * dirs.length)]), target };
         }
         if (type === 'pressure') {
-          const target = mission.battery >= 5 ? 72 : mission.ports.includes('LOOP') ? 58 : 44;
+          const target = pressureTarget(mission);
           return { ...base, value: Math.round(rand(20, 90)), target, tolerance: state.modeIndex === 1 ? 4 : 7 };
         }
         return base;
@@ -1997,22 +2015,63 @@
       const blueCount = colors.filter(c => c === 'blue').length;
       const yellowCount = colors.filter(c => c === 'yellow').length;
       const blackCount = colors.filter(c => c === 'black').length;
+      if (mission.ports.includes('LOOP') && colors.includes('green')) {
+        return uniqueCuts([colors.indexOf('green'), blackCount ? colors.lastIndexOf('black') : colors.length - 1]);
+      }
       if (lastDigit % 2 === 1 && lastRed >= 0) return [lastRed];
+      if (blueCount >= 2 && mission.ports.includes('SYNC')) return uniqueCuts([colors.indexOf('blue'), colors.lastIndexOf('blue')]);
       if (blueCount >= 2) return [colors.indexOf('blue')];
       if (yellowCount === 0 && blackCount > 0) return [colors.lastIndexOf('black')];
-      if (mission.battery >= 3) return [colors.length - 1];
+      if (mission.battery >= 4) return [colors.length - 1];
       return [1];
+    }
+    function uniqueCuts(indices) {
+      return indices.filter((value, index, arr) => value >= 0 && arr.indexOf(value) === index);
     }
     function buildSequenceRule(order, mission) {
       let result = order.slice();
       if (mission.ports.includes('SERIAL')) result = result.reverse();
-      if (mission.battery <= 1) result = result.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
+      if (mission.battery <= 2) result = result.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
+      if (mission.ports.includes('AUX')) result.push(result.shift());
+      if (mission.seed % 2 === 1) {
+        const last = result.length - 1;
+        [result[0], result[last]] = [result[last], result[0]];
+      }
       return result.map(x => x.key);
     }
     function frequencyBand(mission) {
-      if (mission.battery >= 4) return { id: 'high', name: '高频 82 kHz', reason: '电池达到 4 节以上，优先按高频规则。' };
-      if (mission.ports.includes('SYNC')) return { id: 'mid', name: '中频 64 kHz', reason: '没有高电池，但检测到 SYNC 端口。' };
-      return { id: 'low', name: '基础频 47 kHz', reason: '没有高电池，也没有 SYNC 端口。' };
+      const digitSum = (mission.serial.match(/\d/g) || ['0']).map(Number).reduce((a, b) => a + b, 0);
+      if (mission.battery >= 5 && mission.ports.includes('LOOP')) return { id: 'over', name: '过载频段', target: 88, rule: '高电池并且存在 LOOP 时进入过载频段。' };
+      if (mission.battery >= 4) return { id: 'high', name: '高频段', target: 82, rule: '电池达到 4 节以上时进入高频段。' };
+      if (mission.ports.includes('SYNC') && mission.seed % 2 === 0) return { id: 'mid', name: '同步频段', target: 64, rule: '存在 SYNC 且底面种子为偶数时进入同步频段。' };
+      if (mission.ports.includes('SERIAL') && digitSum % 2 === 1) return { id: 'serial', name: '串行频段', target: 58, rule: '存在 SERIAL 且序列号数字和为奇数时进入串行频段。' };
+      return { id: 'low', name: '基础频段', target: 47, rule: '前面条件都不命中时回到基础频段。' };
+    }
+    function portTarget(mission) {
+      if (mission.battery >= 4 && mission.ports.includes('SERIAL')) return ['SERIAL', 'SYNC'];
+      if (mission.ports.includes('LOOP') && mission.seed % 2 === 1) return ['DATA', 'LOOP'];
+      if (mission.ports.length >= 3 && mission.ports.includes('AUX')) return ['DATA', 'AUX'];
+      return ['DATA'];
+    }
+    function polarityTarget(mission) {
+      if (mission.battery >= 5 && mission.ports.includes('LOOP')) return ['-', '+', '+', '-'];
+      if (mission.battery >= 4) return ['+', '-', '+', '-'];
+      if (mission.ports.includes('LOOP')) return ['-', '-', '+', '+'];
+      if (mission.ports.includes('SYNC')) return ['+', '+', '-', '+'];
+      return ['+', '+', '-', '-'];
+    }
+    function mazeTarget(mission) {
+      if (mission.ports.includes('SYNC') && mission.ports.includes('LOOP')) return ['right', 'down', 'left', 'up'];
+      if (mission.ports.includes('SYNC')) return ['right', 'down', 'right', 'up'];
+      if (mission.ports.includes('SERIAL')) return ['up', 'right', 'down', 'right'];
+      return ['down', 'right', 'up', 'right'];
+    }
+    function pressureTarget(mission) {
+      if (mission.battery >= 5 && mission.ports.includes('LOOP')) return 76;
+      if (mission.battery >= 5) return 72;
+      if (mission.ports.includes('LOOP')) return 58;
+      if (mission.ports.includes('AUX') && mission.seed % 2 === 1) return 50;
+      return 44;
     }
     function moduleFace(type) {
       return { wires: 'front', glyphs: 'front', frequency: 'front', sequence: 'front', memory: 'front', ports: 'right', checksum: 'bottom', polarity: 'left', maze: 'front', pressure: 'bottom' }[type] || 'front';
@@ -2039,7 +2098,7 @@
       state.sparks = [];
       clearLog();
       aiSay(`MICA 接入：${state.mission.name}。我只提供线索，不代替你做判断。`, 'ai');
-      aiSay(`任务资料：序列号 ${state.mission.serial}，电池 ${state.mission.battery}，端口 ${state.mission.ports.join(' / ')}。端口在右面，需要翻面查看。`, 'ai');
+      aiSay('任务资料分散在炸弹外壳：上面看电池和序列号，右面看实体端口，底面看黑箱种子。先记录，再操作。', 'ai');
       renderAll();
       if (startNow) startMission();
     }
@@ -2253,20 +2312,21 @@
       }
       if (mod.type === 'frequency') {
         const pct = clamp(mod.value, 0, 100);
-        const band = frequencyBand(state.mission);
         body.innerHTML = `
           <div class="dial-wrap">
             <div class="freq-help">
               <div class="freq-steps">
-                <div class="freq-step${band.id === 'low' ? ' active' : ''}">基础<br>约 47</div>
-                <div class="freq-step${band.id === 'mid' ? ' active' : ''}">中频<br>约 64</div>
-                <div class="freq-step${band.id === 'high' ? ' active' : ''}">高频<br>约 82</div>
+                <div class="freq-step">基础<br>约 47</div>
+                <div class="freq-step">串行<br>约 58</div>
+                <div class="freq-step">同步<br>约 64</div>
+                <div class="freq-step">高频<br>约 82</div>
+                <div class="freq-step">过载<br>约 88</div>
               </div>
-              <div class="freq-facts">电池 ${state.mission.battery} / ${state.mission.ports.includes('SYNC') ? '有 SYNC' : '无 SYNC'}：${band.reason}</div>
+              <div class="freq-facts">按手册从高优先级到低优先级排除：上面电池、右面端口、底面种子和序列数字都会影响频段。</div>
             </div>
             <div class="dial" style="--rot:${pct * 3.6}deg" role="slider" aria-valuenow="${pct}"></div>
             <div class="meter" style="--value:${pct}%"><i></i></div>
-            <div class="freq-label">${pct} kHz / 调到${band.name}附近后松手校验</div>
+            <div class="freq-label">${pct} kHz / 推理目标频段后松手校验</div>
           </div>
         `;
         const dial = $('.dial', body);
@@ -2318,7 +2378,7 @@
         });
       }
       if (mod.type === 'checksum') {
-        body.innerHTML = `<div class="code-display">${[0,1,2].map(i => `<span>${mod.input[i] ?? '_'}</span>`).join('')}</div><div class="keypad"></div>`;
+        body.innerHTML = `<div class="code-display">${Array.from({ length: mod.target.length }, (_, i) => `<span>${mod.input[i] ?? '_'}</span>`).join('')}</div><div class="keypad"></div>`;
         const pad = $('.keypad', body);
         for (let n = 0; n <= 9; n++) {
           const btn = document.createElement('button');
@@ -2413,7 +2473,7 @@
       const wrap = dial.parentElement;
       $('.meter', wrap)?.style.setProperty('--value', `${mod.value}%`);
       const label = $('.freq-label', wrap);
-      if (label) label.textContent = `${mod.value} kHz / 调到${frequencyBand(state.mission).name}附近后松手校验`;
+      if (label) label.textContent = `${mod.value} kHz / 推理目标频段后松手校验`;
     }
     function checkFrequency(mod) {
       if (!ensurePlaying(mod)) return;
@@ -2620,7 +2680,7 @@
         renderModules();
       }, 5200);
       aiSay(scanAdvice(target), 'ai');
-      if (target.face !== state.face) aiSay(`扫描目标在${faceName(target.face)}，先回正面再翻到对应方向。`, 'warn');
+      if (target.face !== state.face) aiSay('扫描目标不在当前视角。先回正面，再根据模块类型和面板标识判断该翻哪一面。', 'warn');
       soundScan();
       renderHeader();
       renderModules();
@@ -2634,51 +2694,49 @@
       return { ports: 0, checksum: 1, polarity: 2, wires: 3, pressure: 4, maze: 5, glyphs: 6, frequency: 7, sequence: 8, memory: 9 }[mod.type] ?? 12;
     }
     function simpleAdvice(mod) {
-      if (mod.type === 'wires') return '线缆线索：先看序列号最后一位是否为奇数，再检查红线；若不命中，再数蓝线、黄线和黑线。';
+      if (mod.type === 'wires') return '线缆线索：不要先剪。先翻上面记录序列末位，再翻右面确认是否有 LOOP / SYNC；这些会改变剪线数量。';
       if (mod.type === 'glyphs') return '符号线索：滚动模块里的参考列，找出同时包含四个面板符号的列。顺序按那一列从上往下。';
-      if (mod.type === 'frequency') return '频率线索：先看电池，4 节以上走高频；否则看端口，有 SYNC 走中频；两者都没有才是基础频。旋钮调到对应区域附近再松手。';
-      if (mod.type === 'sequence') return '序列线索：先看模块里的“参考轨 / 基础顺序”，再判断 SERIAL 是否反转；电池很少时再按中文颜色名排序。';
+      if (mod.type === 'frequency') return '频率线索：频段不是看一个条件。按“电池+LOOP、电池、SYNC+种子、SERIAL+数字和、基础”的顺序排除。';
+      if (mod.type === 'sequence') return '序列线索：先读基础顺序，再依次考虑 SERIAL、低电池、AUX 和种子奇偶。每一步都会改一次顺序。';
       if (mod.type === 'memory') return '记忆线索：不要急着按。看完闪烁后，按反向顺序输入。';
-      if (mod.type === 'ports') return '端口线索：端口锁在右面。先翻到右面看实体端口面板，只有真实安装的接口能启用。高电池且有 SERIAL 时通常要联动 SYNC，否则多半只启用 DATA。';
-      if (mod.type === 'checksum') return '校验码线索：三位数分别来自“序列号数字和+电池”“端口数量”“种子校验”。先算前两位。';
-      if (mod.type === 'polarity') return '极性线索：四节以上电池通常是交替正负；LOOP 端口会让前两位转负。';
-      if (mod.type === 'maze') return '导流迷宫线索：把四个箭头当成能量管路，从入口按目标路径旋转到出口。SYNC 会改变路径。';
-      if (mod.type === 'pressure') return '压力阀线索：高电池目标更高；LOOP 端口目标中等；否则目标较低。锁定前微调到区间内。';
+      if (mod.type === 'ports') return '端口线索：只看模块按钮不够，要翻到右面核对实体端口。电池、SERIAL、LOOP、AUX 会决定启用组合。';
+      if (mod.type === 'checksum') return '校验码线索：现在是四位码。上面取序列和电池，右面取端口数量，底面取种子，最后一位还要看 LOOP。';
+      if (mod.type === 'polarity') return '极性线索：先判断“高电池+LOOP”这种复合条件，再看单独高电池、单独 LOOP、SYNC。顺序不能乱。';
+      if (mod.type === 'maze') return '导流迷宫线索：路径取决于右面端口组合。SYNC、LOOP、SERIAL 的优先级不同，先确定路径再旋转。';
+      if (mod.type === 'pressure') return '压力阀线索：高电池、LOOP、AUX 和种子都会改变目标压力。先定目标区间，再锁定。';
       return 'MICA 正在分析，但不会直接替你下手。';
     }
     function scanAdvice(mod) {
-      const names = state.modules.filter(m => !m.solved).map(m => moduleName(m.type)).join('、');
-      const prefix = `扫描脉冲：${moduleName(mod.type)}优先级最高。未解除模块：${names}。`;
-      if (mod.type === 'ports') return prefix + `它在${faceName(mod.face)}。先翻过去看实体端口：哪些接口真的存在，哪些不存在。端口锁模块和侧面端口面板都可以点击。`;
-      if (mod.type === 'checksum') return prefix + '这个模块不靠试，先把序列号数字、电池数、端口数写清楚。';
-      if (mod.type === 'polarity') return prefix + '它的关键是规则覆盖顺序：高电池和 LOOP 端口不要混在一起猜。';
+      const remaining = state.modules.filter(m => !m.solved).length;
+      const prefix = `扫描脉冲：${moduleName(mod.type)}风险最高。未解除模块还有 ${remaining} 个。`;
+      if (mod.type === 'ports') return prefix + '这类模块不只看按钮，先做实体端口清单，再套端口锁优先级。';
+      if (mod.type === 'checksum') return prefix + '这个模块不靠试。需要上面、右面、底面三处资料，建议先记在脑子里再输入。';
+      if (mod.type === 'polarity') return prefix + '它的关键是复合条件优先：先判断高电池是否和 LOOP 同时存在。';
       if (mod.type === 'wires') return prefix + '线缆失误代价低但会连锁扣时，按优先级逐条排除。';
       if (mod.type === 'pressure') return prefix + '压力阀需要锁定前判断目标区间，别边猜边锁。';
-      if (mod.type === 'maze') return prefix + '迷宫是路径匹配题，先判断有没有 SYNC，再旋转四段管路。';
+      if (mod.type === 'maze') return prefix + '迷宫是路径匹配题，先判断端口优先级，再旋转四段管路。';
       if (mod.type === 'glyphs') return prefix + '符号题看起来像记忆，其实是找同一参考列。';
-      if (mod.type === 'frequency') return prefix + '旋钮松手就校验。判断顺序是：电池是否 4 节以上，其次是否有 SYNC，最后才是基础频。';
-      if (mod.type === 'sequence') return prefix + '序列的陷阱是 SERIAL 反转和低电池排序，先定规则再点。';
+      if (mod.type === 'frequency') return prefix + '旋钮松手就校验。频率题至少要看两个面，别只凭电池猜。';
+      if (mod.type === 'sequence') return prefix + '序列会被多条规则连续改写，建议在心里一步一步变换。';
       if (mod.type === 'memory') return prefix + '记忆格最好在节奏稳定时处理，可用规则分析重新闪烁。';
       return prefix + '建议先阅读左侧规则，再动手。';
     }
     function deepAdvice(mod) {
       const m = state.mission;
       if (mod.type === 'wires') {
-        const lastDigit = Number((m.serial.match(/\d/g) || ['0']).pop());
-        return `规则分析 / 线缆：序列号末位是 ${lastDigit}，电池 ${m.battery}。请按手册优先级从“奇数末位 + 红线”开始排除。`;
+        return '规则分析 / 线缆：先翻上面取序列末位，再翻右面看 LOOP / SYNC。若 LOOP 和绿线同时出现，线缆可能不是只剪一根。';
       }
       if (mod.type === 'glyphs') return `规则分析 / 符号：四个显示符号来自同一参考列。候选列已经在模块内部列出，请自己找交集。`;
       if (mod.type === 'frequency') {
-        const band = frequencyBand(m);
-        return `规则分析 / 频率：电池 ${m.battery}，端口 ${m.ports.join(' / ')}。${band.reason}目标在${band.name}附近，容差 ${mod.tolerance}。`;
+        return `规则分析 / 频率：按手册优先级排除，不要跳步。先查上面电池，再查右面 LOOP / SYNC / SERIAL，底面种子奇偶也可能参与。容差 ${mod.tolerance} kHz。`;
       }
-      if (mod.type === 'sequence') return `规则分析 / 序列：${m.ports.includes('SERIAL') ? 'SERIAL 已接入，原读取顺序会反转。' : '没有 SERIAL 反转。'}电池为 ${m.battery}。`;
+      if (mod.type === 'sequence') return '规则分析 / 序列：基础轨不是最终答案。SERIAL、低电池、AUX、种子奇偶按手册顺序依次处理。';
       if (mod.type === 'memory') return `规则分析 / 记忆：闪烁总数 ${mod.flash.length}。本模块不是记位置，是回放顺序反转。`;
-      if (mod.type === 'ports') return `规则分析 / 端口：端口锁在右面，当前实装 ${m.ports.join(' / ')}，电池 ${m.battery}。SERIAL + 高电池时通常需要联动 SYNC。`;
-      if (mod.type === 'checksum') return `规则分析 / 校验码：序列号数字为 ${(m.serial.match(/\d/g) || ['0']).join('、')}，电池 ${m.battery}，端口数 ${m.ports.length}。`;
-      if (mod.type === 'polarity') return `规则分析 / 极性：电池 ${m.battery}，端口 ${m.ports.join(' / ')}。高电池优先交替，LOOP 会覆盖为双负起手。`;
-      if (mod.type === 'maze') return `规则分析 / 迷宫：${m.ports.includes('SYNC') ? 'SYNC 已接入，路径采用右-下-右-上。' : '无 SYNC，路径采用下-右-上-右。'}`;
-      if (mod.type === 'pressure') return `规则分析 / 压力：电池 ${m.battery}，端口 ${m.ports.join(' / ')}。目标区间容差 ${mod.tolerance} PSI。`;
+      if (mod.type === 'ports') return '规则分析 / 端口：右面的实体面板才是准确信息。先判断高电池+SERIAL，再判断 LOOP+奇数种子，再判断 AUX。';
+      if (mod.type === 'checksum') return '规则分析 / 校验码：四位分别依赖数字和、电池、端口数、底面种子、序列末位和 LOOP。别从模块上硬猜。';
+      if (mod.type === 'polarity') return '规则分析 / 极性：优先级是复合条件、高电池、LOOP、SYNC、默认。每一档对应一组四位正负。';
+      if (mod.type === 'maze') return '规则分析 / 迷宫：同时有 SYNC 和 LOOP 时使用复合路径；否则再分别判断 SYNC、SERIAL 或默认路径。';
+      if (mod.type === 'pressure') return `规则分析 / 压力：目标区间取决于高电池、LOOP、AUX 和种子奇偶，容差 ${mod.tolerance} PSI。`;
       return simpleAdvice(mod);
     }
 
@@ -2702,23 +2760,23 @@
       const m = state.mission;
       const moduleSet = new Set(m.modules);
       const cards = [
-        `<div class="rule-card"><h3>任务资料</h3>序列号 <b>${m.serial}</b>，电池 <b>${m.battery}</b>，端口 <b>${m.ports.join(' / ')}</b>。</div>`
+        `<div class="rule-card"><h3>现场资料</h3>本手册不记录当前答案。上面读取电池和序列号，右面读取实体端口，底面读取黑箱种子，左面读取保险线束状态。</div>`
       ];
-      if (moduleSet.has('wires')) cards.push(`<div class="rule-card"><h3>线缆矩阵</h3>按优先级判断：奇数序列号末位剪最后红线；两根以上蓝线剪第一蓝线；无黄且有黑剪最后黑线；三节以上电池剪最后线；都不满足剪第二线。</div>`);
+      if (moduleSet.has('wires')) cards.push(`<div class="rule-card"><h3>线缆矩阵</h3>按优先级判断：LOOP 且有绿线，先剪第一绿线，再剪最后黑线；若无黑线则剪最后线。否则奇数序列末位剪最后红线；SYNC 且两根以上蓝线剪第一蓝线再剪最后蓝线；两根以上蓝线剪第一蓝线；无黄且有黑剪最后黑线；四节以上电池剪最后线；都不满足剪第二线。</div>`);
       if (moduleSet.has('glyphs')) cards.push(`<div class="rule-card"><h3>符号键盘</h3>模块内有可滚动参考列。找出包含四个面板符号的同一列，按参考列从上到下输入。</div>`);
-      if (moduleSet.has('frequency')) cards.push(`<div class="rule-card"><h3>频率旋钮</h3>判断顺序：1. 电池 ≥ 4 节，调到高频约 82；2. 否则如果有 SYNC，调到中频约 64；3. 都没有，调到基础频约 47。松开旋钮才会校验。</div>`);
-      if (moduleSet.has('sequence')) cards.push(`<div class="rule-card"><h3>颜色序列</h3>SERIAL 端口会反转读取顺序。电池一节或更少时，颜色按中文名称排序。</div>`);
+      if (moduleSet.has('frequency')) cards.push(`<div class="rule-card"><h3>频率旋钮</h3>判断顺序：1. 电池 ≥ 5 且有 LOOP，约 88；2. 电池 ≥ 4，约 82；3. 有 SYNC 且底面种子为偶数，约 64；4. 有 SERIAL 且序列号数字和为奇数，约 58；5. 以上都不满足，约 47。松开旋钮校验。</div>`);
+      if (moduleSet.has('sequence')) cards.push(`<div class="rule-card"><h3>颜色序列</h3>从模块参考轨开始变换：有 SERIAL 先反转；电池 ≤ 2 按中文颜色名排序；有 AUX 把第一位移到末尾；底面种子为奇数时交换首尾。按最终顺序输入。</div>`);
       if (moduleSet.has('memory')) cards.push(`<div class="rule-card"><h3>记忆格</h3>观察闪烁顺序，然后反向输入。请求规则分析会再次闪烁。</div>`);
-      if (moduleSet.has('ports')) cards.push(`<div class="rule-card"><h3>端口锁</h3>端口锁在右面。正面点右箭头翻到右面后，可以在 PORTS 实体面板或端口锁模块内点击。高电池且有 SERIAL 时启用 SERIAL 与 SYNC；否则只启用 DATA。</div>`);
-      if (moduleSet.has('checksum')) cards.push(`<div class="rule-card"><h3>校验码</h3>第一位 = 序列号所有数字和 + 电池数后取个位；第二位 = 端口数量；第三位 = 黑箱种子 + 电池 + 序列首位数字后取个位。</div>`);
-      if (moduleSet.has('polarity')) cards.push(`<div class="rule-card"><h3>极性开关</h3>电池四节以上为 + - + -；存在 LOOP 端口为 - - + +；否则为 + + - -。四位全部设定后点击“锁定极性”。</div>`);
-      if (moduleSet.has('maze')) cards.push(`<div class="rule-card"><h3>导流迷宫</h3>旋转四个箭头形成管路。存在 SYNC 时目标路径为 → ↓ → ↑；否则为 ↓ → ↑ →。</div>`);
-      if (moduleSet.has('pressure')) cards.push(`<div class="rule-card"><h3>压力阀</h3>电池五节以上目标约 72 PSI；存在 LOOP 端口目标约 58 PSI；否则约 44 PSI。进入容差后锁定。</div>`);
+      if (moduleSet.has('ports')) cards.push(`<div class="rule-card"><h3>端口锁</h3>端口锁在右面，可点实体面板。判断顺序：电池 ≥ 4 且有 SERIAL，启用 SERIAL 与 SYNC；否则有 LOOP 且种子为奇数，启用 DATA 与 LOOP；否则端口数 ≥ 3 且有 AUX，启用 DATA 与 AUX；否则只启用 DATA。未实装端口不能启用。</div>`);
+      if (moduleSet.has('checksum')) cards.push(`<div class="rule-card"><h3>校验码</h3>四位码：1 = 序列数字和 + 电池后取个位；2 = 端口数量；3 = 种子 + 电池 + 序列首位数字后取个位；4 = 序列末位数字 + 端口数量 + LOOP 加成 5 后取个位。</div>`);
+      if (moduleSet.has('polarity')) cards.push(`<div class="rule-card"><h3>极性开关</h3>判断顺序：电池 ≥ 5 且有 LOOP 为 - + + -；否则电池 ≥ 4 为 + - + -；否则有 LOOP 为 - - + +；否则有 SYNC 为 + + - +；默认 + + - -。四位全部设定后锁定。</div>`);
+      if (moduleSet.has('maze')) cards.push(`<div class="rule-card"><h3>导流迷宫</h3>旋转四个箭头形成管路。SYNC + LOOP 为 → ↓ ← ↑；有 SYNC 为 → ↓ → ↑；无 SYNC 但有 SERIAL 为 ↑ → ↓ →；默认 ↓ → ↑ →。</div>`);
+      if (moduleSet.has('pressure')) cards.push(`<div class="rule-card"><h3>压力阀</h3>电池 ≥ 5 且有 LOOP 约 76 PSI；电池 ≥ 5 约 72；有 LOOP 约 58；有 AUX 且种子为奇数约 50；默认约 44。进入容差后锁定。</div>`);
       el.manual.innerHTML = cards.join('');
     }
     function renderQuickManual() {
       el.quickManual.innerHTML = `
-        <div class="rule-card"><h3>任务资料</h3>序列号 <b>${state.mission.serial}</b><br>电池 <b>${state.mission.battery}</b><br>端口 <b>${state.mission.ports.join(' / ')}</b></div>
+        <div class="rule-card"><h3>资料分布</h3>上面：电池/序列号<br>右面：实体端口<br>底面：黑箱种子<br>左面：线束/极性保险</div>
         <div class="rule-card"><h3>当前模式</h3>${modes[state.modeIndex].name}。AI 不直接给答案，只给规则方向。</div>
       `;
       if (el.statusPanel) {
