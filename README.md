@@ -1,6 +1,5 @@
 # Aegis Protocol: Blackbox
 
-一个可直接部署到 GitHub Pages 的单文件 HTML 拆弹解谜游戏。中文展示名可写作“黑箱防线”，英文名用于比赛提交和页面标题。
 
 ## 玩法
 
